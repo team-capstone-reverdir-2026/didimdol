@@ -6,6 +6,7 @@ import com.didimdol.domain.highlight.entity.Highlight;
 import com.didimdol.domain.highlight.enums.HighlightColor;
 import com.didimdol.domain.highlight.repository.HighlightRepository;
 import com.didimdol.domain.message.entity.Message;
+import com.didimdol.domain.message.enums.Speaker;
 import com.didimdol.domain.message.repository.MessageRepository;
 import com.didimdol.global.exception.BusinessException;
 import com.didimdol.global.exception.ErrorCode;
@@ -25,6 +26,7 @@ public class HighlightService {
         Message message = messageRepository.findByIdAndSessionId(request.messageId(), transcriptId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MESSAGE_NOT_FOUND));
         validateOwner(memberId, message);
+        validateSpeaker(message);
         validateColor(request.color());
         validateRange(request.startIndex(), request.endIndex(), message.getContent());
 
@@ -52,6 +54,12 @@ public class HighlightService {
     private void validateOwner(Long memberId, Message message) {
         if (!message.getSession().getCounsel().getMember().getId().equals(memberId)) {
             throw new BusinessException(ErrorCode.FORBIDDEN);
+        }
+    }
+
+    private void validateSpeaker(Message message) {
+        if (message.getSpeaker() != Speaker.COUNSELOR) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
         }
     }
 
