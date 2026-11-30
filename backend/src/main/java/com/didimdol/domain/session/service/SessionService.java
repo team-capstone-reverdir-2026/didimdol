@@ -11,6 +11,7 @@ import com.didimdol.domain.session.entity.CounselSession;
 import com.didimdol.domain.session.enums.SessionStatus;
 import com.didimdol.domain.session.event.SessionCompletedEvent;
 import com.didimdol.domain.session.repository.CounselSessionRepository;
+import com.didimdol.domain.speechact.service.SpeechActTaggingService;
 import com.didimdol.global.exception.BusinessException;
 import com.didimdol.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ public class SessionService {
     private final MemberRepository memberRepository;
     private final ClientReplyService clientReplyService;
     private final ApplicationEventPublisher eventPublisher;
+    private final SpeechActTaggingService taggingService;
 
     @Transactional
     public SessionCompleteResponse complete(Long memberId, Long sessionId, SessionCompleteRequest request) {
@@ -82,6 +84,10 @@ public class SessionService {
         CounselSession session = sessionAccessor.getOwnedSession(memberId, sessionId);
         Counsel counsel = session.getCounsel();
         Client client = counsel.getClient();
+
+        if (session.getStatus() == SessionStatus.COMPLETED) {
+            taggingService.tagAsync(sessionId);
+        }
 
         return new SessionDetailResponse(
                 counsel.getMember().getNickname(),
