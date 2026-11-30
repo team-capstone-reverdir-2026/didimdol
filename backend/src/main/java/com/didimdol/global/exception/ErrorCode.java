@@ -22,7 +22,9 @@ public enum ErrorCode {
     CLIENT_RESPONDING(HttpStatus.CONFLICT, "내담자가 응답 중입니다. 잠시 후 다시 시도해주세요."),
     SESSION_TIME_EXCEEDED(HttpStatus.CONFLICT, "상담 시간(30분)이 종료되었습니다."),
     DUPLICATE_REQUEST(HttpStatus.CONFLICT, "동일한 요청이 동시에 처리되었습니다. 다시 시도해주세요."),
-    MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 메시지를 찾을 수 없습니다.");
+    MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 메시지를 찾을 수 없습니다."),
+    HIGHLIGHT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 하이라이트를 찾을 수 없습니다."),
+    AI_HIGHLIGHT_NOT_DELETABLE(HttpStatus.CONFLICT, "AI가 표시한 하이라이트는 삭제할 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;

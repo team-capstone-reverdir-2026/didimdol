@@ -27,4 +27,12 @@ public class HighlightController {
                 .body(ApiResponse.success("하이라이트 생성 성공",
                         highlightService.create(memberId, transcriptId, request)));
     }
+
+    @DeleteMapping("/highlights/{highlightId}")
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @AuthenticationPrincipal Long memberId,
+            @PathVariable Long highlightId) {
+        highlightService.delete(memberId, highlightId);
+        return ResponseEntity.ok(ApiResponse.success("하이라이트 삭제 성공"));
+    }
 }

@@ -38,6 +38,17 @@ public class HighlightService {
         return new HighlightCreateResponse(highlight.getId());
     }
 
+    @Transactional
+    public void delete(Long memberId, Long highlightId) {
+        Highlight highlight = highlightRepository.findById(highlightId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.HIGHLIGHT_NOT_FOUND));
+        validateOwner(memberId, highlight.getMessage());
+        if (highlight.getColor() == HighlightColor.RED) {
+            throw new BusinessException(ErrorCode.AI_HIGHLIGHT_NOT_DELETABLE);
+        }
+        highlightRepository.delete(highlight);
+    }
+
     private void validateOwner(Long memberId, Message message) {
         if (!message.getSession().getCounsel().getMember().getId().equals(memberId)) {
             throw new BusinessException(ErrorCode.FORBIDDEN);
