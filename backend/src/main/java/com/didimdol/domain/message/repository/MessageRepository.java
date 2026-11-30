@@ -12,6 +12,7 @@ import java.util.Optional;
 public interface MessageRepository extends JpaRepository<Message, Long> {
     Optional<Message> findTopBySessionIdOrderBySeqDesc(Long sessionId);
     List<Message> findBySessionIdOrderBySeqAsc(Long sessionId);
+    Optional<Message> findByIdAndSessionId(Long id, Long sessionId);
 
     @Modifying
     @Query("delete from Message m where m.session.counsel.id = :counselId")

@@ -51,6 +51,16 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.fail("잘못된 요청 값입니다."));
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException e
+    ) {
+        log.warn("Unreadable request body: {}", e.getMessage());
+        return ResponseEntity.badRequest()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ApiResponse.fail(ErrorCode.INVALID_REQUEST.getMessage()));
+    }
+
     // @RequestParam, @PathVariable 등의 메서드 검증 실패
     @ExceptionHandler (HandlerMethodValidationException.class)
     public ResponseEntity<ApiResponse<Void>> handleHandlerMethodValidationException(

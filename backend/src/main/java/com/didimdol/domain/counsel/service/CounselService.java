@@ -8,6 +8,7 @@ import com.didimdol.domain.counsel.dto.response.CounselCreateResponse;
 import com.didimdol.domain.counsel.entity.Counsel;
 import com.didimdol.domain.counsel.enums.CounselStatus;
 import com.didimdol.domain.counsel.repository.CounselRepository;
+import com.didimdol.domain.highlight.repository.HighlightRepository;
 import com.didimdol.domain.member.entity.Member;
 import com.didimdol.domain.member.repository.MemberRepository;
 import com.didimdol.domain.message.entity.Message;
@@ -44,6 +45,7 @@ public class CounselService {
     private final SseTicketStore sseTicketStore;
     private final PersonaMemoryRepository personaMemoryRepository;
     private final SseStreamRegistry sseStreamRegistry;
+    private final HighlightRepository highlightRepository;
 
 
     @Transactional
@@ -156,6 +158,7 @@ public class CounselService {
                 .forEach(s -> sseStreamRegistry.close(s.getId(), new SessionClosedPayload("COUNSEL_DELETED")));
 
         personaMemoryRepository.deleteAllByCounselId(counselId);
+        highlightRepository.deleteAllByCounselId(counselId);
         messageRepository.deleteAllByCounselId(counselId);
         counselSessionRepository.deleteAllByCounselId(counselId);
         counselRepository.delete(counsel);
