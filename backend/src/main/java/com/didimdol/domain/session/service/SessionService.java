@@ -11,6 +11,7 @@ import com.didimdol.domain.session.entity.CounselSession;
 import com.didimdol.domain.session.enums.SessionStatus;
 import com.didimdol.domain.session.event.SessionCompletedEvent;
 import com.didimdol.domain.session.repository.CounselSessionRepository;
+import com.didimdol.domain.speechact.repository.SessionAnalysisRepository;
 import com.didimdol.domain.speechact.service.SpeechActTaggingService;
 import com.didimdol.global.exception.BusinessException;
 import com.didimdol.global.exception.ErrorCode;
@@ -35,6 +36,7 @@ public class SessionService {
     private final ClientReplyService clientReplyService;
     private final ApplicationEventPublisher eventPublisher;
     private final SpeechActTaggingService taggingService;
+    private final SessionAnalysisRepository analysisRepository;
 
     @Transactional
     public SessionCompleteResponse complete(Long memberId, Long sessionId, SessionCompleteRequest request) {
@@ -85,8 +87,13 @@ public class SessionService {
         Counsel counsel = session.getCounsel();
         Client client = counsel.getClient();
 
+        Long reportId = null;
         if (session.getStatus() == SessionStatus.COMPLETED) {
-            taggingService.tagAsync(sessionId);
+            if (analysisRepository.existsBySessionId(sessionId)) {
+                reportId = sessionId;
+            } else {
+                taggingService.tagAsync(sessionId);
+            }
         }
 
         return new SessionDetailResponse(
@@ -99,7 +106,7 @@ public class SessionService {
                 session.getAiSummary(),
                 session.getAiAdvice(),
                 session.getId(),   // 축어록 = 회기 메시지 뷰 → 회기 ID 재사용
-                null,              // reportId: 11월
+                reportId,
                 session.getStartAt());
     }
 

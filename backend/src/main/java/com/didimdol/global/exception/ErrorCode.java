@@ -25,7 +25,8 @@ public enum ErrorCode {
     MESSAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 메시지를 찾을 수 없습니다."),
     HIGHLIGHT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 하이라이트를 찾을 수 없습니다."),
     AI_HIGHLIGHT_NOT_DELETABLE(HttpStatus.CONFLICT, "AI가 표시한 하이라이트는 삭제할 수 없습니다."),
-    TRANSCRIPT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 축어록을 찾을 수 없습니다.");
+    TRANSCRIPT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 축어록을 찾을 수 없습니다."),
+    REPORT_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 리포트를 찾을 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;

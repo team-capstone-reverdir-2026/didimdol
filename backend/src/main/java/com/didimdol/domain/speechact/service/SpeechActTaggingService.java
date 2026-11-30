@@ -17,7 +17,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -28,6 +31,7 @@ import java.util.concurrent.ExecutorService;
 public class SpeechActTaggingService {
 
     private static final int MAX_ATTEMPTS = 2;
+    private static final Duration RETRY_INTERVAL = Duration.ofMinutes(5);
 
     private final SpeechActTagger tagger;
     private final SpeechActRepository speechActRepository;
@@ -38,9 +42,10 @@ public class SpeechActTaggingService {
     private final TransactionTemplate transactionTemplate;
     private final ExecutorService replyExecutor;
     private final Set<Long> running = ConcurrentHashMap.newKeySet();
+    private final Map<Long, Instant> failedAt = new ConcurrentHashMap<>();
 
     public void tagAsync(Long sessionId) {
-        if (!running.add(sessionId)) {
+        if (isCoolingDown(sessionId) || !running.add(sessionId)) {
             return;
         }
         replyExecutor.submit(() -> {
@@ -52,6 +57,11 @@ public class SpeechActTaggingService {
         });
     }
 
+    private boolean isCoolingDown(Long sessionId) {
+        Instant last = failedAt.get(sessionId);
+        return last != null && Instant.now().isBefore(last.plus(RETRY_INTERVAL));
+    }
+
     private void tagWithRetry(Long sessionId) {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
@@ -61,6 +71,7 @@ public class SpeechActTaggingService {
                 List<Message> messages = messageRepository.findBySessionIdOrderBySeqAsc(sessionId);
                 TaggingResult result = tagger.tag(messages);
                 transactionTemplate.executeWithoutResult(status -> save(sessionId, result));
+                failedAt.remove(sessionId);
                 log.info("발언 태깅 저장 완료 sessionId={} count={} resistance={}",
                         sessionId, result.speechActs().size(), result.resistances().size());
                 return;
@@ -68,6 +79,7 @@ public class SpeechActTaggingService {
                 log.error("발언 태깅 실패 sessionId={} attempt={}/{}", sessionId, attempt, MAX_ATTEMPTS, e);
             }
         }
+        failedAt.put(sessionId, Instant.now());
     }
 
     private void save(Long sessionId, TaggingResult result) {
