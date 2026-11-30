@@ -4,7 +4,6 @@ import com.didimdol.domain.counsel.entity.Counsel;
 import com.didimdol.domain.highlight.enums.HighlightColor;
 import com.didimdol.domain.highlight.repository.HighlightRepository;
 import com.didimdol.domain.message.entity.Message;
-import com.didimdol.domain.message.repository.MessageRepository;
 import com.didimdol.domain.report.dto.response.ReportDetailResponse;
 import com.didimdol.domain.report.dto.response.ResistanceResponse;
 import com.didimdol.domain.report.dto.response.SpeakerRatioResponse;
@@ -14,10 +13,8 @@ import com.didimdol.domain.session.entity.CounselSession;
 import com.didimdol.domain.session.enums.SessionStatus;
 import com.didimdol.domain.session.repository.CounselSessionRepository;
 import com.didimdol.domain.speechact.entity.SessionAnalysis;
-import com.didimdol.domain.speechact.entity.SpeechAct;
 import com.didimdol.domain.speechact.enums.SpeechActType;
 import com.didimdol.domain.speechact.repository.SessionAnalysisRepository;
-import com.didimdol.domain.speechact.repository.SpeechActRepository;
 import com.didimdol.global.exception.BusinessException;
 import com.didimdol.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +33,7 @@ public class ReportService {
 
     private final CounselSessionRepository sessionRepository;
     private final SessionAnalysisRepository analysisRepository;
-    private final MessageRepository messageRepository;
-    private final SpeechActRepository speechActRepository;
+    private final ReportSourceReader sourceReader;
     private final HighlightRepository highlightRepository;
     private final ReportCalculator calculator;
     private final ReportNarrator narrator;
@@ -56,13 +52,8 @@ public class ReportService {
         SessionAnalysis analysis = analysisRepository.findBySessionId(session.getId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.REPORT_NOT_FOUND));
 
-        List<Message> messages = messageRepository.findBySessionIdOrderBySeqAsc(session.getId()).stream()
-                .filter(message -> !message.getContent().isBlank())
-                .toList();
-        Map<Long, Set<SpeechActType>> types = speechActRepository.findAllBySessionId(session.getId()).stream()
-                .collect(Collectors.groupingBy(
-                        act -> act.getMessage().getId(),
-                        Collectors.mapping(SpeechAct::getType, Collectors.toSet())));
+        List<Message> messages = sourceReader.messages(session.getId());
+        Map<Long, Set<SpeechActType>> types = sourceReader.speechActTypes(session.getId());
         Set<Long> resistantMessageIds = highlightRepository.findAllBySessionId(session.getId()).stream()
                 .filter(highlight -> highlight.getColor() == HighlightColor.RED)
                 .map(highlight -> highlight.getMessage().getId())
