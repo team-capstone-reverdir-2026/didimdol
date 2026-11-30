@@ -14,13 +14,17 @@ public class SpeechActResponseParser {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
-    public List<TaggedSegment> parse(String raw, List<Message> targets) {
+    public TaggingResult parse(String raw, List<Message> counselorTargets, List<Message> clientTargets) {
         Response response = read(raw);
-        List<TaggedSegment> result = new ArrayList<>();
-        for (Message target : targets) {
-            result.addAll(toSegments(target, findSegments(response, target.getId())));
+        List<TaggedSegment> speechActs = new ArrayList<>();
+        for (Message target : counselorTargets) {
+            speechActs.addAll(toSegments(target, findSegments(response, target.getId())));
         }
-        return result;
+        List<ResistanceSpan> resistances = new ArrayList<>();
+        for (Message target : clientTargets) {
+            resistances.addAll(toSpans(target, findResistanceTexts(response, target.getId())));
+        }
+        return new TaggingResult(speechActs, resistances);
     }
 
     private Response read(String raw) {
@@ -33,8 +37,8 @@ public class SpeechActResponseParser {
             throw new IllegalStateException("태깅 응답에서 JSON 을 찾지 못했습니다.");
         }
         Response response = jsonMapper.readValue(raw.substring(start, end + 1), Response.class);
-        if (response.messages() == null) {
-            throw new IllegalStateException("태깅 응답에 messages 가 없습니다.");
+        if (response.messages() == null || response.resistances() == null) {
+            throw new IllegalStateException("태깅 응답에 messages 또는 resistances 가 없습니다.");
         }
         return response;
     }
@@ -50,19 +54,47 @@ public class SpeechActResponseParser {
         return segments;
     }
 
+    private List<String> findResistanceTexts(Response response, Long messageId) {
+        return response.resistances().stream()
+                .filter(r -> messageId.equals(r.messageId()) && r.texts() != null)
+                .flatMap(r -> r.texts().stream())
+                .toList();
+    }
+
     private List<TaggedSegment> toSegments(Message target, List<Segment> segments) {
         List<TaggedSegment> result = new ArrayList<>();
         int cursor = 0;
         for (Segment segment : segments) {
-            String text = segment.text() == null ? "" : segment.text().strip();
-            int start = text.isEmpty() ? -1 : target.getContent().indexOf(text, cursor);
-            if (start < 0) {
-                throw new IllegalStateException("원문에서 조각을 찾지 못했습니다. messageId=" + target.getId());
-            }
+            String text = normalize(segment.text());
+            int start = locate(target, text, cursor);
             cursor = start + text.length();
             result.add(new TaggedSegment(target.getId(), toType(segment.type()), start, cursor));
         }
         return result;
+    }
+
+    private List<ResistanceSpan> toSpans(Message target, List<String> texts) {
+        List<ResistanceSpan> result = new ArrayList<>();
+        int cursor = 0;
+        for (String value : texts) {
+            String text = normalize(value);
+            int start = locate(target, text, cursor);
+            cursor = start + text.length();
+            result.add(new ResistanceSpan(target.getId(), start, cursor));
+        }
+        return result;
+    }
+
+    private String normalize(String text) {
+        return text == null ? "" : text.strip();
+    }
+
+    private int locate(Message target, String text, int cursor) {
+        int start = text.isEmpty() ? -1 : target.getContent().indexOf(text, cursor);
+        if (start < 0) {
+            throw new IllegalStateException("원문에서 조각을 찾지 못했습니다. messageId=" + target.getId());
+        }
+        return start;
     }
 
     private SpeechActType toType(String value) {
@@ -73,11 +105,14 @@ public class SpeechActResponseParser {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Response(List<TaggedMessage> messages) {}
+    record Response(List<TaggedMessage> messages, List<Resistance> resistances) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record TaggedMessage(Long messageId, List<Segment> segments) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Segment(String text, String type) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Resistance(Long messageId, List<String> texts) {}
 }

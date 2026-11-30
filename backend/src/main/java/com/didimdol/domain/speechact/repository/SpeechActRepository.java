@@ -8,7 +8,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface SpeechActRepository extends JpaRepository<SpeechAct, Long> {
 
-    boolean existsByMessageSessionId(Long sessionId);
+    @Modifying
+    @Query("delete from SpeechAct a where a.message.id in "
+            + "(select m.id from Message m where m.session.id = :sessionId)")
+    void deleteAllBySessionId(@Param("sessionId") Long sessionId);
 
     @Modifying
     @Query("delete from SpeechAct a where a.message.id in "

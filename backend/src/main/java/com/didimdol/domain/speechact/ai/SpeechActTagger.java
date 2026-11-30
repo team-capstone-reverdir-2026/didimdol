@@ -5,5 +5,5 @@ import com.didimdol.domain.message.entity.Message;
 import java.util.List;
 
 public interface SpeechActTagger {
-    List<TaggedSegment> tag(List<Message> messages);
+    TaggingResult tag(List<Message> messages);
 }

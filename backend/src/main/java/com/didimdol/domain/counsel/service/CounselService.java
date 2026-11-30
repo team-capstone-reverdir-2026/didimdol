@@ -17,6 +17,7 @@ import com.didimdol.domain.message.repository.MessageRepository;
 import com.didimdol.domain.session.entity.CounselSession;
 import com.didimdol.domain.session.enums.SessionStatus;
 import com.didimdol.domain.session.repository.CounselSessionRepository;
+import com.didimdol.domain.speechact.repository.SessionAnalysisRepository;
 import com.didimdol.domain.speechact.repository.SpeechActRepository;
 import com.didimdol.global.exception.BusinessException;
 import com.didimdol.global.exception.ErrorCode;
@@ -48,6 +49,7 @@ public class CounselService {
     private final SseStreamRegistry sseStreamRegistry;
     private final HighlightRepository highlightRepository;
     private final SpeechActRepository speechActRepository;
+    private final SessionAnalysisRepository sessionAnalysisRepository;
 
 
     @Transactional
@@ -162,6 +164,7 @@ public class CounselService {
         personaMemoryRepository.deleteAllByCounselId(counselId);
         highlightRepository.deleteAllByCounselId(counselId);
         speechActRepository.deleteAllByCounselId(counselId);
+        sessionAnalysisRepository.deleteAllByCounselId(counselId);
         messageRepository.deleteAllByCounselId(counselId);
         counselSessionRepository.deleteAllByCounselId(counselId);
         counselRepository.delete(counsel);

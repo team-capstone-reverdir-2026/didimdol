@@ -1,10 +1,16 @@
 package com.didimdol.domain.speechact.service;
 
+import com.didimdol.domain.highlight.entity.Highlight;
+import com.didimdol.domain.highlight.enums.HighlightColor;
+import com.didimdol.domain.highlight.repository.HighlightRepository;
 import com.didimdol.domain.message.entity.Message;
 import com.didimdol.domain.message.repository.MessageRepository;
+import com.didimdol.domain.session.repository.CounselSessionRepository;
 import com.didimdol.domain.speechact.ai.SpeechActTagger;
-import com.didimdol.domain.speechact.ai.TaggedSegment;
+import com.didimdol.domain.speechact.ai.TaggingResult;
+import com.didimdol.domain.speechact.entity.SessionAnalysis;
 import com.didimdol.domain.speechact.entity.SpeechAct;
+import com.didimdol.domain.speechact.repository.SessionAnalysisRepository;
 import com.didimdol.domain.speechact.repository.SpeechActRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +31,10 @@ public class SpeechActTaggingService {
 
     private final SpeechActTagger tagger;
     private final SpeechActRepository speechActRepository;
+    private final SessionAnalysisRepository analysisRepository;
+    private final HighlightRepository highlightRepository;
     private final MessageRepository messageRepository;
+    private final CounselSessionRepository sessionRepository;
     private final TransactionTemplate transactionTemplate;
     private final ExecutorService replyExecutor;
     private final Set<Long> running = ConcurrentHashMap.newKeySet();
@@ -46,13 +55,14 @@ public class SpeechActTaggingService {
     private void tagWithRetry(Long sessionId) {
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
-                if (speechActRepository.existsByMessageSessionId(sessionId)) {
+                if (analysisRepository.existsBySessionId(sessionId)) {
                     return;
                 }
                 List<Message> messages = messageRepository.findBySessionIdOrderBySeqAsc(sessionId);
-                List<TaggedSegment> segments = tagger.tag(messages);
-                transactionTemplate.executeWithoutResult(status -> save(segments));
-                log.info("발언 태깅 저장 완료 sessionId={} count={}", sessionId, segments.size());
+                TaggingResult result = tagger.tag(messages);
+                transactionTemplate.executeWithoutResult(status -> save(sessionId, result));
+                log.info("발언 태깅 저장 완료 sessionId={} count={} resistance={}",
+                        sessionId, result.speechActs().size(), result.resistances().size());
                 return;
             } catch (Exception e) {
                 log.error("발언 태깅 실패 sessionId={} attempt={}/{}", sessionId, attempt, MAX_ATTEMPTS, e);
@@ -60,8 +70,10 @@ public class SpeechActTaggingService {
         }
     }
 
-    private void save(List<TaggedSegment> segments) {
-        speechActRepository.saveAll(segments.stream()
+    private void save(Long sessionId, TaggingResult result) {
+        speechActRepository.deleteAllBySessionId(sessionId);
+        highlightRepository.deleteAllBySessionIdAndColor(sessionId, HighlightColor.RED);
+        speechActRepository.saveAll(result.speechActs().stream()
                 .map(s -> SpeechAct.builder()
                         .message(messageRepository.getReferenceById(s.messageId()))
                         .type(s.type())
@@ -69,5 +81,16 @@ public class SpeechActTaggingService {
                         .endIndex(s.endIndex())
                         .build())
                 .toList());
+        highlightRepository.saveAll(result.resistances().stream()
+                .map(r -> Highlight.builder()
+                        .message(messageRepository.getReferenceById(r.messageId()))
+                        .color(HighlightColor.RED)
+                        .startIndex(r.startIndex())
+                        .endIndex(r.endIndex())
+                        .build())
+                .toList());
+        analysisRepository.save(SessionAnalysis.builder()
+                .session(sessionRepository.getReferenceById(sessionId))
+                .build());
     }
 }

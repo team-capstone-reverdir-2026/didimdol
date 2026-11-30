@@ -13,10 +13,11 @@ import java.util.List;
 public class FakeSpeechActTagger implements SpeechActTagger {
 
     @Override
-    public List<TaggedSegment> tag(List<Message> messages) {
-        return messages.stream()
+    public TaggingResult tag(List<Message> messages) {
+        List<TaggedSegment> speechActs = messages.stream()
                 .filter(m -> m.getSpeaker() == Speaker.COUNSELOR && !m.getContent().isBlank())
                 .map(m -> new TaggedSegment(m.getId(), SpeechActType.OTHER, 0, m.getContent().length()))
                 .toList();
+        return new TaggingResult(speechActs, List.of());
     }
 }
