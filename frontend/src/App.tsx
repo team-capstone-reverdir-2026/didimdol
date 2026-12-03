@@ -7,6 +7,9 @@ import { Clients } from './pages/Clients';
 import { Session } from './pages/Session';
 import { History } from './pages/History';
 import { SessionRecord } from './pages/SessionRecord';
+import { Transcript } from './pages/Transcript';
+import { Report } from './pages/Report';
+import { CaseReport } from './pages/CaseReport';
 import client from './api/client';
 import { setupInterceptors } from './api/interceptors';
 import { scheduleSilentRefresh } from './api/auth';
@@ -42,6 +45,9 @@ export default function App() {
           <Route path="/clients" element={<Clients />} />
           <Route path="/sessions" element={<History />} />
           <Route path="/sessions/:sessionId" element={<SessionRecord />} />
+          <Route path="/sessions/:sessionId/transcript" element={<Transcript />} />
+          <Route path="/sessions/:sessionId/report" element={<Report />} />
+          <Route path="/cases/:counselId" element={<CaseReport />} />
         </Route>
       </Routes>
     </BrowserRouter>

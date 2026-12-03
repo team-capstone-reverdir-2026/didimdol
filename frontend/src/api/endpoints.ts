@@ -18,9 +18,9 @@ export const ApiEndpoints = {
     clientList: '/api/clients',
     viewClient: (clientId: number) => `/api/clients/${clientId}`,
 
-    transcriptView: (transcriptId: number) => `/api/transcripts/${transcriptId}`,
-    makeHighlight: (transcriptId: number) => `/api/transcripts/${transcriptId}/highlights`,
-    delHighlight: (highlightId: number) => `/api/highlights/${highlightId}`,
+    viewTranscript: (transcriptId: number) => `/api/transcripts/${transcriptId}`,
+    addHighlight: (transcriptId: number) => `/api/transcripts/${transcriptId}/highlights`,
+    deleteHighlight: (highlightId: number) => `/api/highlights/${highlightId}`,
 
     viewReport: (reportId: number) => `/api/reports/${reportId}`,
 
@@ -28,6 +28,6 @@ export const ApiEndpoints = {
     isPublicPath(path: string | undefined): boolean {
         if (!path) return false;
         return this.publicPaths.includes(path);
-    }
+    },
 
 }

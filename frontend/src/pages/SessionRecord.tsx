@@ -156,7 +156,7 @@ export function SessionRecord() {
 
       <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
         <Link
-          to={`/cases/${session.counselNo}`}
+          to={`/cases/${session.counselId}`}
           className="text-sm font-semibold text-brand-600 transition-colors duration-150 ease-out hover:text-brand-700">
           상담 번호 {session.counselNo} 전체 리포트 보기
         </Link>
