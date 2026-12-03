@@ -19,20 +19,20 @@ import type { ViewReportResponse } from '../api/report';
 type ReportData = ViewReportResponse['data'];
 
 const SPEECH_ACT_META = [
-  { key: 'closedQuestion' as const, name: '닫힌 질문', fill: '#BCB4FA' },
   { key: 'openQuestion' as const, name: '개방형 질문', fill: '#6355E0' },
-  { key: 'simpleReflection' as const, name: '단순 반영', fill: '#FFD666' },
-  { key: 'complexReflection' as const, name: '복합 반영', fill: '#FFA559' },
-  { key: 'information' as const, name: '정보제공', fill: '#6FA8FF' },
-  { key: 'affirmation' as const, name: '지지', fill: '#6FCFA8' },
+  { key: 'closedQuestion' as const, name: '폐쇄형 질문', fill: '#B3AAF8' },
+  { key: 'complexReflection' as const, name: '복합 반영', fill: '#AFD485' },
+  { key: 'simpleReflection' as const, name: '단순 반영', fill: '#7FD6C4' },
+  { key: 'information' as const, name: '정보 제공', fill: '#FEEFC5' },
+  { key: 'affirmation' as const, name: '인정·지지', fill: '#FFBCE1' },
 ];
 
-const RESPONSE_TYPE_LABEL: Record<string, string> = {
-  REFLECTION: '반영',
-  QUESTION: '질문',
-  INFORMATION: '정보제공',
-  AFFIRMATION: '지지',
-  OTHER: '기타',
+const RESPONSE_TYPE_META: Record<string, { label: string; color: string }> = {
+  REFLECTION: { label: '반영', color: '#AFD485' },
+  QUESTION: { label: '질문', color: '#6355E0' },
+  INFORMATION: { label: '정보 제공', color: '#FEEFC5' },
+  AFFIRMATION: { label: '인정·지지', color: '#FFBCE1' },
+  OTHER: { label: '기타', color: '#D1D0E0' },
 };
 
 const TIMELINE_META: Record<string, { label: string; color: string; row: number }> = {
@@ -88,8 +88,9 @@ export function Report() {
   }));
 
   const resistanceBar = resistance.counselorResponseDistribution.map(d => ({
-    name: RESPONSE_TYPE_LABEL[d.responseType] ?? d.responseType,
+    name: (RESPONSE_TYPE_META[d.responseType] ?? RESPONSE_TYPE_META.OTHER).label,
     value: d.ratio,
+    color: (RESPONSE_TYPE_META[d.responseType] ?? RESPONSE_TYPE_META.OTHER).color,
   }));
 
   return (
@@ -136,7 +137,7 @@ export function Report() {
             {aiNarrative.speakerRatioComment}
           </p>
           <p className="mt-2 text-[0.7rem] text-brand-300">
-            * {speakerRatio.recommendedRatio}
+            * 이론적으로는 {speakerRatio.recommendedRatio}이 이상적이에요.
           </p>
         </div>
       </section>
@@ -206,8 +207,8 @@ export function Report() {
                   contentStyle={{ borderRadius: 12, border: '1px solid #E7E6F2', fontSize: 12 }}
                 />
                 <Bar dataKey="value" radius={[9, 9, 9, 9]}>
-                  {resistanceBar.map((d, i) => (
-                    <Cell key={d.name} fill={i === 0 ? '#6355E0' : '#BCB4FA'} />
+                  {resistanceBar.map((d) => (
+                    <Cell key={d.name} fill={d.color} />
                   ))}
                 </Bar>
               </BarChart>

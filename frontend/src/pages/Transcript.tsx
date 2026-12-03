@@ -33,7 +33,7 @@ const cueLabelMap: Record<string, string> = {
 const guide = [
   { key: 'YELLOW', label: '노랑', desc: '아쉬웠던 발언', swatch: '#FFD666' },
   { key: 'BLUE', label: '파랑', desc: '역전이 등 상담자의 감정이 불필요하게 드러난 경우', swatch: '#6FA8FF' },
-  { key: 'RED', label: '빨강', desc: 'AI가 감지한 위기 신호 (자동 표시)', swatch: '#FF6E8A' },
+  { key: 'RED', label: '빨강', desc: 'AI가 감지한 저항 발화 (자동 표시)', swatch: '#FF6E8A' },
 ];
 
 function formatTime(seconds: number): string {
@@ -263,7 +263,7 @@ export function Transcript() {
         </div>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           상담자 발화에서 텍스트를 드래그하면 노랑 / 파랑 형광펜을 선택할 수 있습니다. 빨강은 AI가
-          감지한 위기 신호에 자동으로 표시됩니다.
+          감지한 내담자의 저항 발화에 자동으로 표시됩니다.
         </p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-3">
           {guide.map((g) => (
