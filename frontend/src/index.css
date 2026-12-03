@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+@import "tailwindcss";
+
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+@theme {
+  /* Brand colors */
+  --color-brand-50: #F5F4FF;
+  --color-brand-100: #ECEAFE;
+  --color-brand-200: #D9D5FD;
+  --color-brand-300: #BCB4FA;
+  --color-brand-400: #9C8FF5;
+  --color-brand-500: #7C6AEE;
+  --color-brand-600: #6355E0;
+  --color-brand-700: #5044BC;
+  --color-brand-800: #382F87;
+  --color-brand-900: #231D57;
+
+  /* Ink colors */
+  --color-ink: #171827;
+  --color-ink-soft: #474A68;
+  --color-ink-muted: #767994;
+  --color-ink-faint: #A6A8C0;
+
+  /* Surface colors */
+  --color-canvas: #F7F7FC;
+  --color-line: #E7E6F2;
+
+  /* Marker colors */
+  --color-marker-yellow: #FFE7A0;
+  --color-marker-blue: #BFD4FF;
+  --color-marker-red: #FFC4D0;
+
+  /* Danger */
+  --color-danger: #D1476A;
+
+  /* Font family */
+  --font-family-sans: 'Noto Sans KR', system-ui, sans-serif;
+
+  /* Custom spacing */
+  --spacing-4_5: 1.125rem;
+
+  /* Border radius */
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(35, 29, 87, 0.04), 0 10px 30px -18px rgba(35, 29, 87, 0.22);
+  --shadow-pop: 0 28px 70px -24px rgba(35, 29, 87, 0.42);
+  --shadow-glow: 0 10px 24px -12px rgba(99, 85, 224, 0.55);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background-color: #f7f7fc;
+  color: #171827;
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+::selection {
+  background: #d9d5fd;
+}
+*:focus-visible {
+  outline: 2px solid #6355e0;
+  outline-offset: 2px;
+}
+.scroll-slim::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-slim::-webkit-scrollbar-thumb {
+  background: #d9d5fd;
+  border-radius: 999px;
+}
+.scroll-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
